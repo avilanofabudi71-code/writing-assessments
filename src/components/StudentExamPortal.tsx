@@ -26,6 +26,7 @@ import { useExamLockdown } from '../hooks/useExamLockdown';
 import { TEXT_TYPE_MAP, TEXT_TYPES, type TextType } from '../shared/textTypes';
 import type { EvaluationResult, ExamConfig, SubmissionRecord } from '../types/assessment';
 import { RubricBreakdownView } from './RubricBreakdownView';
+import { SchoolLogo } from './SchoolLogo';
 
 interface StudentExamPortalProps {
   user: User;
@@ -544,14 +545,19 @@ export function StudentExamPortal({ user, config }: StudentExamPortalProps) {
   return (
     <div className="max-w-6xl mx-auto px-6 py-8 space-y-10">
       {/* Intro Header */}
-      <div className="space-y-2 max-w-3xl">
-        <p className="text-xs font-medium text-blue-700">Student Writing Assessment</p>
-        <h1 className="font-display text-3xl md:text-4xl font-semibold text-slate-900 text-balance">
-          {config.title}
-        </h1>
-        <p className="text-sm md:text-base text-slate-600 leading-relaxed">
-          {config.instructions}
-        </p>
+      <div className="flex items-start gap-4 max-w-4xl">
+        <SchoolLogo size="md" className="border border-slate-200 p-0.5 mt-0.5" />
+        <div className="space-y-2">
+          <p className="text-xs font-medium text-blue-700">
+            SMPN 4 · Student Writing Assessment · App Developer: AVILANOFA BAGUS BUDI
+          </p>
+          <h1 className="font-display text-3xl md:text-4xl font-semibold text-slate-900 text-balance">
+            {config.title}
+          </h1>
+          <p className="text-sm md:text-base text-slate-600 leading-relaxed">
+            {config.instructions}
+          </p>
+        </div>
       </div>
 
       {/* 2-Column Setup Split */}

@@ -24,6 +24,7 @@ import { RUBRIC_WEIGHTS, TEXT_TYPES } from './shared/textTypes';
 import { DEFAULT_EXAM_CONFIG, type ExamConfig } from './types/assessment';
 import { StudentExamPortal } from './components/StudentExamPortal';
 import { AdminDashboard } from './components/AdminDashboard';
+import { SchoolLogo } from './components/SchoolLogo';
 
 export default function App() {
   const [authReady, setAuthReady] = useState(false);
@@ -124,9 +125,10 @@ export default function App() {
             e.preventDefault();
             if (user) setActiveView(admin ? 'admin' : 'exam');
           }}
-          className="font-display text-lg font-bold tracking-tight text-slate-900 whitespace-nowrap shrink-0"
+          className="inline-flex items-center gap-2.5 font-display text-lg font-bold tracking-tight text-slate-900 whitespace-nowrap shrink-0"
         >
-          Scripta Assessment
+          <SchoolLogo size="sm" />
+          <span>SMPN 4 Scripta</span>
         </a>
 
         {user ? (
@@ -227,9 +229,17 @@ export default function App() {
             <section className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-stretch">
               <div className="lg:col-span-7 bg-white border border-slate-200 rounded-xl p-8 md:p-10 flex flex-col justify-between space-y-8">
                 <div className="space-y-4">
-                  <p className="text-xs font-medium text-blue-700">
-                    Secondary English Writing &amp; Assessment Portal
-                  </p>
+                  <div className="flex items-center gap-4">
+                    <SchoolLogo size="lg" className="border border-slate-200 p-0.5" />
+                    <div className="space-y-1">
+                      <p className="text-xs font-medium text-blue-700">
+                        SMPN 4 · Secondary English Writing &amp; Assessment Portal
+                      </p>
+                      <p className="text-xs text-slate-500">
+                        App Developer: <span className="font-semibold text-slate-800">AVILANOFA BAGUS BUDI</span>
+                      </p>
+                    </div>
+                  </div>
                   <h1 className="font-display text-3xl md:text-5xl font-semibold text-slate-900 leading-tight text-balance">
                     Structured English Writing Tests With Instant Rubric Scoring
                   </h1>
@@ -398,7 +408,10 @@ export default function App() {
 
       {/* Quiet Footer */}
       <footer className="bg-white border-t border-slate-200 px-6 py-4 text-xs text-slate-500 flex flex-col sm:flex-row items-center justify-between gap-2">
-        <span>Scripta Assessment · English Writing Evaluation &amp; Exam Lock</span>
+        <span>
+          SMPN 4 · Scripta Assessment · App Developer:{' '}
+          <span className="font-semibold text-slate-700">AVILANOFA BAGUS BUDI</span>
+        </span>
         <span>
           {user ? `Signed in as ${user.email}` : `Admin access restricted to ${ADMIN_EMAIL}`}
         </span>

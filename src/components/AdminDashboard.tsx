@@ -40,6 +40,7 @@ import {
 } from '../shared/textTypes';
 import type { ExamConfig, SubmissionRecord } from '../types/assessment';
 import { RubricBreakdownView } from './RubricBreakdownView';
+import { SchoolLogo } from './SchoolLogo';
 
 interface AdminDashboardProps {
   user: User;
@@ -249,7 +250,7 @@ export function AdminDashboard({
     const instructions = draftConfig.instructions.trim();
     const defaultTopicPrompt = draftConfig.defaultTopicPrompt.trim();
     const durationMinutes = Math.max(5, Math.min(120, Math.round(Number(draftConfig.durationMinutes) || 40)));
-    const minWords = Math.max(10, Math.min(500, Math.round(Number(draftConfig.minWords) || 60)));
+    const minWords = Math.max(10, Math.min(500, Math.round(Number(draftConfig.minWords) || 150)));
     const maxViolationsBeforeAutoSubmit = Math.max(
       1,
       Math.min(10, Math.round(Number(draftConfig.maxViolationsBeforeAutoSubmit) || 3)),
@@ -451,13 +452,16 @@ export function AdminDashboard({
     <div className="max-w-7xl mx-auto px-6 py-8 space-y-6">
       {/* Header & Mode Tabs */}
       <div className="flex flex-col md:flex-row md:items-end justify-between gap-4">
-        <div>
-          <p className="text-xs font-medium text-blue-700">
-            Teacher Admin Console · {user.email}
-          </p>
-          <h1 className="font-display text-2xl md:text-3xl font-semibold text-slate-900 mt-1">
-            Student Progress &amp; Scorebook
-          </h1>
+        <div className="flex items-center gap-3.5">
+          <SchoolLogo size="md" className="border border-slate-200 p-0.5" />
+          <div>
+            <p className="text-xs font-medium text-blue-700">
+              SMPN 4 Teacher Admin · {user.email} · App Developer: AVILANOFA BAGUS BUDI
+            </p>
+            <h1 className="font-display text-2xl md:text-3xl font-semibold text-slate-900 mt-0.5">
+              Student Progress &amp; Scorebook
+            </h1>
+          </div>
         </div>
 
         <div className="flex items-center gap-1 p-1 bg-slate-200/70 rounded-lg self-start">

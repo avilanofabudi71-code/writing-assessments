@@ -19,7 +19,7 @@ export const DEFAULT_EXAM_CONFIG: ExamConfig = {
     'Select your assigned text type, enter a clear title, and compose your response in English. Stay in fullscreen mode until you submit; switching tabs, exiting fullscreen, splitting the screen, or copying and pasting is prohibited.',
   defaultTopicPrompt: '',
   durationMinutes: 40,
-  minWords: 60,
+  minWords: 150,
   strictLockdown: true,
   maxViolationsBeforeAutoSubmit: 3,
 };
