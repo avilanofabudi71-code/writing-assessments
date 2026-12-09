@@ -1,0 +1,160 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Global Safety Net (Default Deny)
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // --- Primitive Helpers ---
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerifiedUser() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isAdmin() {
+      return isVerifiedUser() && (
+        request.auth.token.email == 'lamidi71@guru.smp.belajar.id'
+        || exists(/databases/$(database)/documents/admins/$(request.auth.uid))
+      );
+    }
+
+    function isValidScore(val) {
+      return (val is int || val is float) && val >= 0 && val <= 100;
+    }
+
+    // --- Validation Blueprints ---
+    function isValidExamConfig(data) {
+      return data.keys().hasAll([
+          'title', 'instructions', 'defaultTopicPrompt', 'durationMinutes',
+          'minWords', 'strictLockdown', 'maxViolationsBeforeAutoSubmit',
+          'updatedAt', 'updatedByUid'
+        ])
+        && data.keys().hasOnly([
+          'title', 'instructions', 'defaultTopicPrompt', 'durationMinutes',
+          'minWords', 'strictLockdown', 'maxViolationsBeforeAutoSubmit',
+          'updatedAt', 'updatedByUid'
+        ])
+        && data.title is string && data.title.size() >= 3 && data.title.size() <= 150
+        && data.instructions is string && data.instructions.size() >= 10 && data.instructions.size() <= 1000
+        && data.defaultTopicPrompt is string && data.defaultTopicPrompt.size() <= 500
+        && data.durationMinutes is int && data.durationMinutes >= 5 && data.durationMinutes <= 120
+        && data.minWords is int && data.minWords >= 10 && data.minWords <= 500
+        && data.strictLockdown is bool
+        && data.maxViolationsBeforeAutoSubmit is int && data.maxViolationsBeforeAutoSubmit >= 1 && data.maxViolationsBeforeAutoSubmit <= 10
+        && data.updatedAt == request.time
+        && data.updatedByUid is string && isValidId(data.updatedByUid)
+        && data.updatedByUid == request.auth.uid;
+    }
+
+    function isValidSubmission(data) {
+      return data.keys().hasAll([
+          'studentUid', 'studentEmail', 'studentName', 'studentClass', 'studentNumber',
+          'textType', 'promptTitle', 'essayText', 'wordCount', 'durationSeconds',
+          'violationCount', 'violationLog', 'autoSubmittedDueToViolation',
+          'genericStructureScore', 'languageFunctionScore', 'grammarScore',
+          'sentenceStructureScore', 'finalScore', 'gradeLetter',
+          'teacherFeedback', 'structureAnalysis', 'languageAnalysis',
+          'grammarAnalysis', 'sentenceAnalysis', 'status', 'createdAt'
+        ])
+        && data.keys().hasOnly([
+          'studentUid', 'studentEmail', 'studentName', 'studentClass', 'studentNumber',
+          'textType', 'promptTitle', 'essayText', 'wordCount', 'durationSeconds',
+          'violationCount', 'violationLog', 'autoSubmittedDueToViolation',
+          'genericStructureScore', 'languageFunctionScore', 'grammarScore',
+          'sentenceStructureScore', 'finalScore', 'gradeLetter',
+          'teacherFeedback', 'structureAnalysis', 'languageAnalysis',
+          'grammarAnalysis', 'sentenceAnalysis', 'status', 'createdAt'
+        ])
+        && data.studentUid is string && isValidId(data.studentUid)
+        && data.studentEmail is string && data.studentEmail.size() >= 3 && data.studentEmail.size() <= 200
+        && data.studentName is string && data.studentName.size() >= 2 && data.studentName.size() <= 100
+        && data.studentClass is string && data.studentClass.size() >= 1 && data.studentClass.size() <= 30
+        && data.studentNumber is string && data.studentNumber.size() <= 30
+        && data.textType in ['Recount', 'Narrative', 'Procedure', 'Report', 'Descriptive']
+        && data.promptTitle is string && data.promptTitle.size() >= 2 && data.promptTitle.size() <= 200
+        && data.autoSubmittedDueToViolation is bool
+        && data.essayText is string && data.essayText.size() <= 15000
+        && (data.autoSubmittedDueToViolation == true || data.essayText.size() >= 20)
+        && data.wordCount is int && data.wordCount >= 0 && data.wordCount <= 5000
+        && (data.autoSubmittedDueToViolation == true || data.wordCount >= 1)
+        && data.durationSeconds is int && data.durationSeconds >= 0 && data.durationSeconds <= 14400
+        && data.violationCount is int && data.violationCount >= 0 && data.violationCount <= 100
+        && data.violationLog is list && data.violationLog.size() <= 20
+        && (data.violationLog.size() == 0 || (data.violationLog[0] is string && data.violationLog[0].size() <= 120))
+        && isValidScore(data.genericStructureScore)
+        && isValidScore(data.languageFunctionScore)
+        && isValidScore(data.grammarScore)
+        && isValidScore(data.sentenceStructureScore)
+        && isValidScore(data.finalScore)
+        && data.gradeLetter in ['A', 'B', 'C', 'D', 'E']
+        && data.teacherFeedback is string && data.teacherFeedback.size() >= 1 && data.teacherFeedback.size() <= 2500
+        && data.structureAnalysis is string && data.structureAnalysis.size() >= 1 && data.structureAnalysis.size() <= 1500
+        && data.languageAnalysis is string && data.languageAnalysis.size() >= 1 && data.languageAnalysis.size() <= 1500
+        && data.grammarAnalysis is string && data.grammarAnalysis.size() >= 1 && data.grammarAnalysis.size() <= 1500
+        && data.sentenceAnalysis is string && data.sentenceAnalysis.size() >= 1 && data.sentenceAnalysis.size() <= 1500
+        && data.status in ['submitted', 'reviewed']
+        && data.createdAt is timestamp;
+    }
+
+    // --- Collection Rules ---
+    match /admins/{adminUid} {
+      allow get: if isValidId(adminUid) && (isAdmin() || (isVerifiedUser() && request.auth.uid == adminUid));
+      allow list: if isAdmin();
+      allow create, update, delete: if false;
+    }
+
+    match /examConfigs/{configId} {
+      allow get: if isValidId(configId) && isVerifiedUser();
+      allow list: if isVerifiedUser();
+      allow create: if isAdmin() && isValidId(configId) && isValidExamConfig(incoming());
+      allow update: if isAdmin() && isValidId(configId) && isValidExamConfig(incoming());
+      allow delete: if isAdmin() && isValidId(configId);
+    }
+
+    match /submissions/{submissionId} {
+      allow get: if isValidId(submissionId) && (
+        isAdmin() || (isVerifiedUser() && existing().studentUid == request.auth.uid)
+      );
+      allow list: if isAdmin() || (isVerifiedUser() && resource.data.studentUid == request.auth.uid);
+
+      allow create: if isVerifiedUser()
+        && isValidId(submissionId)
+        && isValidSubmission(incoming())
+        && incoming().studentUid == request.auth.uid
+        && incoming().studentEmail == request.auth.token.email
+        && incoming().status == 'submitted'
+        && incoming().createdAt == request.time;
+
+      allow update: if isAdmin()
+        && isValidId(submissionId)
+        && isValidSubmission(incoming())
+        && incoming().studentUid == existing().studentUid
+        && incoming().studentEmail == existing().studentEmail
+        && incoming().createdAt == existing().createdAt
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'genericStructureScore', 'languageFunctionScore', 'grammarScore',
+          'sentenceStructureScore', 'finalScore', 'gradeLetter',
+          'teacherFeedback', 'status'
+        ]);
+
+      allow delete: if isAdmin() && isValidId(submissionId);
+    }
+  }
+}

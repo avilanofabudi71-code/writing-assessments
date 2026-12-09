@@ -1,0 +1,246 @@
+{
+  "entities": {
+    "ExamConfig": {
+      "title": "ExamConfig",
+      "description": "Teacher-managed configuration for the writing assessment session.",
+      "type": "object",
+      "properties": {
+        "title": {
+          "type": "string",
+          "minLength": 3,
+          "maxLength": 150,
+          "description": "Assessment title shown to students."
+        },
+        "instructions": {
+          "type": "string",
+          "minLength": 10,
+          "maxLength": 1000,
+          "description": "Exam instructions displayed before starting."
+        },
+        "defaultTopicPrompt": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 500,
+          "description": "Optional teacher-assigned topic prompt."
+        },
+        "durationMinutes": {
+          "type": "integer",
+          "description": "Duration of the locked test in minutes (5 to 120)."
+        },
+        "minWords": {
+          "type": "integer",
+          "description": "Minimum word count required before manual submission (10 to 500)."
+        },
+        "strictLockdown": {
+          "type": "boolean",
+          "description": "Whether fullscreen, tab-switch lock, and copy-paste blocking are enforced."
+        },
+        "maxViolationsBeforeAutoSubmit": {
+          "type": "integer",
+          "description": "Maximum allowed lockdown violations before automatic submission (1 to 10)."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of last update."
+        },
+        "updatedByUid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "UID of the admin who updated the config."
+        }
+      },
+      "required": [
+        "title",
+        "instructions",
+        "defaultTopicPrompt",
+        "durationMinutes",
+        "minWords",
+        "strictLockdown",
+        "maxViolationsBeforeAutoSubmit",
+        "updatedAt",
+        "updatedByUid"
+      ]
+    },
+    "Submission": {
+      "title": "Submission",
+      "description": "Student writing assessment submission with automated rubric scores and lockdown telemetry.",
+      "type": "object",
+      "properties": {
+        "studentUid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Firebase Auth UID of the submitting student."
+        },
+        "studentEmail": {
+          "type": "string",
+          "minLength": 3,
+          "maxLength": 200,
+          "description": "Verified Google email of the student."
+        },
+        "studentName": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 100,
+          "description": "Full name of the student."
+        },
+        "studentClass": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 30,
+          "description": "Student class or grade (e.g., 8A, 9B)."
+        },
+        "studentNumber": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 30,
+          "description": "Optional student roll number or NIS."
+        },
+        "textType": {
+          "type": "string",
+          "enum": ["Recount", "Narrative", "Procedure", "Report", "Descriptive"],
+          "description": "English genre chosen by the student."
+        },
+        "promptTitle": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 200,
+          "description": "Title or topic of the student's text."
+        },
+        "essayText": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 15000,
+          "description": "Full text written by the student during the locked exam."
+        },
+        "wordCount": {
+          "type": "integer",
+          "description": "Total number of words in essayText."
+        },
+        "durationSeconds": {
+          "type": "integer",
+          "description": "Time spent writing in seconds."
+        },
+        "violationCount": {
+          "type": "integer",
+          "description": "Count of detected lockdown violations (tab switch, fullscreen exit, split screen)."
+        },
+        "violationLog": {
+          "type": "array",
+          "description": "Bounded log of lockdown violation events (max 20 items)."
+        },
+        "autoSubmittedDueToViolation": {
+          "type": "boolean",
+          "description": "True if submitted automatically upon reaching max violations or timer end."
+        },
+        "genericStructureScore": {
+          "type": "number",
+          "description": "Score (0-100) for genre-specific generic structure."
+        },
+        "languageFunctionScore": {
+          "type": "number",
+          "description": "Score (0-100) for language features & communicative functions."
+        },
+        "grammarScore": {
+          "type": "number",
+          "description": "Score (0-100) for grammar and tense accuracy."
+        },
+        "sentenceStructureScore": {
+          "type": "number",
+          "description": "Score (0-100) for sentence construction, cohesion, and punctuation."
+        },
+        "finalScore": {
+          "type": "number",
+          "description": "Weighted final score (0-100)."
+        },
+        "gradeLetter": {
+          "type": "string",
+          "enum": ["A", "B", "C", "D", "E"],
+          "description": "Letter grade derived from finalScore."
+        },
+        "teacherFeedback": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 2500,
+          "description": "Summary rubric feedback for the student and teacher."
+        },
+        "structureAnalysis": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 1500,
+          "description": "Detailed evaluation of generic structure."
+        },
+        "languageAnalysis": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 1500,
+          "description": "Detailed evaluation of language functions and features."
+        },
+        "grammarAnalysis": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 1500,
+          "description": "Detailed evaluation of grammar and tense usage."
+        },
+        "sentenceAnalysis": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 1500,
+          "description": "Detailed evaluation of sentence structure and mechanics."
+        },
+        "status": {
+          "type": "string",
+          "enum": ["submitted", "reviewed"],
+          "description": "Review status of the submission."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when submission was recorded."
+        }
+      },
+      "required": [
+        "studentUid",
+        "studentEmail",
+        "studentName",
+        "studentClass",
+        "studentNumber",
+        "textType",
+        "promptTitle",
+        "essayText",
+        "wordCount",
+        "durationSeconds",
+        "violationCount",
+        "violationLog",
+        "autoSubmittedDueToViolation",
+        "genericStructureScore",
+        "languageFunctionScore",
+        "grammarScore",
+        "sentenceStructureScore",
+        "finalScore",
+        "gradeLetter",
+        "teacherFeedback",
+        "structureAnalysis",
+        "languageAnalysis",
+        "grammarAnalysis",
+        "sentenceAnalysis",
+        "status",
+        "createdAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/examConfigs/{configId}": {
+      "schema": { "$ref": "#/entities/ExamConfig" },
+      "description": "Stores teacher-configured assessment rules and lockdown settings."
+    },
+    "/submissions/{submissionId}": {
+      "schema": { "$ref": "#/entities/Submission" },
+      "description": "Stores student essay submissions, rubric scores, and exam integrity logs."
+    }
+  }
+}

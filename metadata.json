@@ -1,0 +1,6 @@
+{
+  "name": "Scripta Assessment",
+  "description": "Locked English writing assessment portal for Recount, Narrative, Procedure, Report, and Descriptive texts with automated rubric scoring and admin Excel export.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
