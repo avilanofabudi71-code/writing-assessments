@@ -152,9 +152,20 @@ export function StudentExamPortal({ user, config }: StudentExamPortalProps) {
           }),
         });
 
-        const data = (await response.json()) as EvaluationResult & { error?: string };
-        if (!response.ok) {
-          throw new Error(data.error || 'Failed to grade submission.');
+        const rawResponseText = await response.text();
+        let data: (EvaluationResult & { error?: string }) | null = null;
+        try {
+          data = JSON.parse(rawResponseText) as EvaluationResult & { error?: string };
+        } catch {
+          throw new Error(
+            response.ok
+              ? 'Received an invalid response format from the grading server.'
+              : `Grading endpoint error (HTTP ${response.status}). Please ensure the /api/evaluate route and GEMINI_API_KEY are configured on your server.`,
+          );
+        }
+
+        if (!response.ok || !data) {
+          throw new Error(data?.error || 'Failed to grade submission.');
         }
 
         const submissionId = `sub_${Date.now()}_${Math.random().toString(36).slice(2, 8)}`;
@@ -329,10 +340,10 @@ export function StudentExamPortal({ user, config }: StudentExamPortalProps) {
     return (
       <div className="fixed inset-0 z-50 bg-slate-50 flex flex-col exam-lock-surface overflow-hidden">
         {/* Lockdown Top Bar */}
-        <header className="bg-white border-b border-slate-200 px-6 py-3 flex items-center justify-between gap-6 shrink-0">
-          <div className="flex items-center gap-3 min-w-0">
+        <header className="bg-white border-b border-slate-200 px-4 md:px-6 py-3 flex items-center justify-between gap-3 md:gap-4 shrink-0 w-full">
+          <div className="flex items-center gap-2.5 flex-1 min-w-0 overflow-hidden">
             <Lock className="w-4 h-4 text-blue-700 shrink-0" />
-            <div className="min-w-0">
+            <div className="min-w-0 flex-1">
               <p className="text-sm font-semibold text-slate-900 truncate">
                 {config.title} — {activeGenre.label}
               </p>
@@ -342,8 +353,8 @@ export function StudentExamPortal({ user, config }: StudentExamPortalProps) {
             </div>
           </div>
 
-          <div className="flex items-center gap-6 shrink-0">
-            <div className="hidden sm:flex items-center gap-4 text-xs font-mono tabular-nums">
+          <div className="flex items-center gap-3 md:gap-4 shrink-0">
+            <div className="hidden md:flex items-center gap-3 text-xs font-mono tabular-nums whitespace-nowrap">
               <span
                 className={
                   wordCount >= config.minWords ? 'text-emerald-700 font-medium' : 'text-slate-600'
@@ -375,7 +386,7 @@ export function StudentExamPortal({ user, config }: StudentExamPortalProps) {
               <button
                 type="button"
                 onClick={() => void lockdown.requestFullscreenLock()}
-                className="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-medium text-slate-700 bg-slate-100 hover:bg-slate-200 rounded-lg transition-colors whitespace-nowrap shrink-0"
+                className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-slate-700 bg-slate-100 hover:bg-slate-200 rounded-lg transition-colors whitespace-nowrap shrink-0"
               >
                 <Maximize2 className="w-3.5 h-3.5" />
                 Fullscreen
@@ -385,7 +396,7 @@ export function StudentExamPortal({ user, config }: StudentExamPortalProps) {
             <button
               type="button"
               onClick={() => void submitAssessment(false)}
-              className="inline-flex items-center gap-2 px-4 py-2 text-xs font-semibold text-white bg-blue-700 hover:bg-blue-800 rounded-lg transition-colors whitespace-nowrap shrink-0"
+              className="inline-flex items-center gap-1.5 px-3.5 py-1.5 text-xs font-semibold text-white bg-blue-700 hover:bg-blue-800 rounded-lg transition-colors whitespace-nowrap shrink-0"
             >
               <Send className="w-3.5 h-3.5" />
               Submit Essay
